@@ -520,9 +520,7 @@ export default function MenuPage() {
                       <input type="text" id="code-input" required />
                       <label>Enter your code</label>
                     </div>
-                    <label class="checkbox-label">
-                      <input type="checkbox"> view code
-                    </label>
+                    
                     <div id="error-msg" class="error-msg"></div>
                   </div>
                   <div class="bottom-section">
