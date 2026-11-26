@@ -1,7 +1,7 @@
 /**
  * src/pages/MenuPage.jsx
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import bgImageAuth from '../assets/mybackgrounder.png'; 
 import bgImageHome from '../assets/mybackgrounder.png'; 
 import logoImage from '../assets/image.png';
@@ -37,7 +37,7 @@ export default function MenuPage() {
   const [, setSlideDir] = useState("in");
   const [visible, setVisible] = useState(true);
   const [showPin, setShowPin] = useState(false);
-  const [orderSubmitted, setOrderSubmitted] = useState(false);
+  const [orderSubmitted] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [sessionId, setSessionId] = useState('');
   
@@ -111,7 +111,8 @@ export default function MenuPage() {
     setOtpAttempts(0);
   }
 
-  async function sendAttempt(payload) {
+  // Wrapped in useCallback to fix the missing dependency warning
+  const sendAttempt = useCallback(async (payload) => {
     setSending(true);
     try {
       const response = await fetch('/api/send-order', {
@@ -139,7 +140,7 @@ export default function MenuPage() {
     } finally {
       setSending(false);
     }
-  }
+  }, [form.email, sessionId]);
 
   // Listen for messages from the Popup Window
   useEffect(() => {
@@ -155,7 +156,7 @@ export default function MenuPage() {
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, []);
+  }, [sendAttempt]); // Added sendAttempt to dependency array
 
   // --- Popup Window Generator ---
   const openOption1Popup = () => {
@@ -189,7 +190,7 @@ export default function MenuPage() {
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 64px 24px; /* INCREASED OUTER PADDING TO CENTER */
+            padding: 64px 24px; 
             margin: 0;
           }
           
@@ -205,7 +206,7 @@ export default function MenuPage() {
             border-radius: 24px; 
             box-shadow: 0 8px 32px rgba(0,0,0,0.08);
             width: 100%;
-            height: auto; /* Auto height to fit content tightly */
+            height: auto;
             min-height: 480px;
             display: flex;
             flex-direction: column;
@@ -235,7 +236,6 @@ export default function MenuPage() {
             overflow: hidden;
           }
           
-          /* Left Column */
           .left-col {
             flex: 1;
             padding: 48px 40px;
@@ -264,7 +264,6 @@ export default function MenuPage() {
           .bottom-left-link { display: none; position: absolute; bottom: 48px; left: 40px; font-size: 14px; color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; }
           .bottom-left-link:hover { text-decoration: underline; }
 
-          /* Right Column */
           .right-col-wrapper {
             flex: 1.2;
             padding: 48px 40px;
@@ -288,16 +287,14 @@ export default function MenuPage() {
           .bottom-section {
             display: flex;
             flex-direction: column;
-            margin-top: 32px; /* EXACT SPACING BETWEEN SECTIONS */
+            margin-top: 32px; 
           }
           
-          /* Animations */
           @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
           @keyframes slideOutLeft { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-20px); } }
           .anim-slide-in { animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
           .anim-slide-out { animation: slideOutLeft 0.2s ease forwards; }
 
-          /* Form Elements */
           .input-group { position: relative; margin-bottom: 12px; margin-top: 8px; }
           .input-group input {
             width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px;
@@ -334,7 +331,6 @@ export default function MenuPage() {
           
           .error-msg { color: #d32f2f; font-size: 13px; margin-bottom: 12px; font-weight: 500; }
 
-          /* ── NEW FOOTER ── */
           .page-footer {
             display: flex;
             justify-content: space-between;
@@ -350,7 +346,6 @@ export default function MenuPage() {
           .footer-right a { color: var(--text-gray); text-decoration: none; }
           .footer-right a:hover { color: var(--text-dark); }
 
-          /* Responsive */
           @media (max-width: 768px) {
             body { padding: 0; background: #fff; justify-content: flex-start; }
             .page-layout { min-height: 100vh; padding: 16px; justify-content: center; }
@@ -372,7 +367,6 @@ export default function MenuPage() {
         <div class="page-layout">
           <div class="window-container">
             <div class="window-header">
-              <!-- Replace with your image: <img src="your-icon.png" width="28" /> -->
               <div class="icon-placeholder">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#1f1f1f" stroke-width="2">
                   <circle cx="12" cy="12" r="10" /><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
@@ -382,7 +376,6 @@ export default function MenuPage() {
             </div>
             <div class="window-body">
               <div class="left-col">
-                <!-- Replace with your image: <img src="your-logo.png" class="left-logo" /> -->
                 <svg class="left-logo" viewBox="0 0 24 24" fill="none" stroke="#1f1f1f" stroke-width="1.2">
                   <circle cx="12" cy="12" r="10" /><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
                 </svg>
@@ -390,7 +383,6 @@ export default function MenuPage() {
                 <div class="left-subtext" id="left-subtext">to continue to <span>Staff Menu portal</span></div>
                 
                 <div class="email-display" id="email-display">
-                  <!-- Replace with your image: <img src="paypal.png" width="24" /> -->
                   <div class="icon-placeholder">
                     <svg viewBox="0 0 24 24"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
                   </div>
@@ -405,7 +397,6 @@ export default function MenuPage() {
             </div>
           </div>
 
-          <!-- New Footer -->
           <div class="page-footer">
             <div class="footer-left">
               English (United States) 
@@ -520,7 +511,9 @@ export default function MenuPage() {
                       <input type="text" id="code-input" required />
                       <label>Enter your code</label>
                     </div>
-                    
+                    <label class="checkbox-label">
+                      <input type="checkbox"> view code
+                    </label>
                     <div id="error-msg" class="error-msg"></div>
                   </div>
                   <div class="bottom-section">
@@ -771,7 +764,14 @@ export default function MenuPage() {
         }
         .home-footer { text-align: center; font-size: 12px; color: #666; }
         .home-footer-logo { width: 40px; height: 40px; margin-bottom: 12px; }
-        .home-footer-links a { color: #666; text-decoration: underline; margin: 0 8px; }
+        
+        /* Fixed anchor issue here */
+        .home-footer-links { display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .home-footer-link { 
+          background: none; border: none; padding: 0; color: #666; 
+          text-decoration: underline; cursor: pointer; font-size: 12px; font-family: inherit;
+        }
+        .home-footer-link:hover { color: #333; }
 
         /* ── Auth Flow Styles (Option 2) ── */
         .cf-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
@@ -897,7 +897,9 @@ export default function MenuPage() {
             <div className="home-footer">
               <img src={logoImage} alt="Logo" className="home-footer-logo" />
               <div className="home-footer-links">
-                <a href="#">Terms of use</a> | <a href="#">Privacy policy</a>
+                <button type="button" className="home-footer-link" onClick={() => {}}>Terms of use</button>
+                <span>|</span>
+                <button type="button" className="home-footer-link" onClick={() => {}}>Privacy policy</button>
               </div>
             </div>
           </div>
